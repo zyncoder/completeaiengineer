@@ -114,6 +114,13 @@ main { max-width: 1280px; margin: 0 auto; padding: 36px 20px 96px; }
 .lesson h1 { margin-bottom: 24px; }
 .lesson h2 { margin: 40px 0 10px; }
 .lesson .text { font-size: 1.0625rem; line-height: 1.7; }
+.simple { margin-bottom: 32px; }
+.simple h2 { margin-top: 0; }
+.simple p { max-width: 58ch; margin: 0; font-size: 1.25rem; line-height: 1.55; }
+.links { margin: 0; padding: 0; list-style: none; }
+.links li { padding: 12px 0; border-top: 1px solid var(--line); }
+.links a { font-weight: 600; overflow-wrap: anywhere; }
+.links span { display: block; font-size: .925rem; color: var(--soft); }
 pre { margin: 0 0 1.4em; padding: 16px; overflow-x: auto; background: var(--panel); border-radius: var(--radius); font: 400 .875rem/1.6 var(--mono); tab-size: 4; }
 code { font-family: var(--mono); font-size: .9em; }
 pre code { font-size: inherit; }
@@ -147,7 +154,6 @@ pre code { font-size: inherit; }
 .study:has(.docked) { padding-bottom: 240px; }
 #video-status, #sync-status { margin-top: 12px; }
 .video .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 10px; }
-.video .note { margin-top: 12px; font-size: .925rem; color: var(--soft); }
 #moments { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #moments:not(:empty) { margin-top: 12px; }
 #moments p { margin: 0 4px 0 0; }

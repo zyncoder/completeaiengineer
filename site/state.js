@@ -29,8 +29,9 @@ const KINDS = {
   },
   video: {
     id: lessonId,
-    read: (v) => (isMap(v) ? { at: int(v.at, 0, 1e6) || 0, sec: int(v.sec, 0, 1e6) || 0 } : null),
-    join: (a, b) => ({ ...a, sec: Math.max(a.sec, b.sec) }),
+    // v is the video the position belongs to, because a lesson's video can be replaced
+    read: (v) => (isMap(v) ? { at: int(v.at, 0, 1e6) || 0, sec: int(v.sec, 0, 1e6) || 0, ...(typeof v.v === "string" && /^[\w-]{11}$/.test(v.v) ? { v: v.v } : {}) } : null),
+    join: (a, b) => (a.v === b.v ? { ...a, sec: Math.max(a.sec, b.sec) } : a),
   },
   challenge: { id: (k) => /^[1-8]$/.test(k), read: (v) => int(v, 0, 10), join: Math.max },
   pref: {

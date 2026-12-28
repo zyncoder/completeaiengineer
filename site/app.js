@@ -87,10 +87,13 @@ function todayHtml() {
 }
 const icon = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>', close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' };
 
+/** The saved position, unless the lesson has a different video now. */
+const savedVideo = (l) => (state.video[l.id]?.v === l.video.id ? state.video[l.id] : null);
+const linksHtml = (l) => `<ul class="links">${l.links.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a><span>${x.source === "arXiv" ? "Research paper on arXiv" : esc(x.source)}</span></li>`).join("")}</ul>`;
 function videoHtml(l) {
-  const v = l.video, saved = state.video[l.id], watch = `https://www.youtube.com/watch?v=${v.id}`;
+  const v = l.video, saved = savedVideo(l), watch = `https://www.youtube.com/watch?v=${v.id}`;
   const poster = `<span class="cover">${canEmbed ? `<img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="">` : ""}</span>
-      <span class="label"><span class="go">${icon.play}</span><span><strong>${esc(v.title)}</strong><span>${esc(v.channel)}</span></span></span>`;
+      <span class="label"><span class="go">${icon.play}</span><span><strong>${esc(v.title)}</strong><span>${esc(v.channel)}, ${v.minutes} min</span></span></span>`;
   return `<section class="video" aria-label="Video">
     <div class="slot"><div class="stage"><div class="screen">${canEmbed
       ? `<button type="button" class="poster" data-act="play">${poster}</button>` : `<a class="poster" href="${watch}" target="_blank" rel="noopener">${poster}</a>`}</div>
@@ -98,8 +101,7 @@ function videoHtml(l) {
     <p id="video-status" role="status">${videoStatus(l, saved)}</p>
     <div class="acts">${canEmbed ? `<button type="button" id="stamp" data-act="stamp" disabled>Note this moment</button>` : ""}
       <a href="${watch}" target="_blank" rel="noopener">Open on YouTube</a>
-      <a href="https://www.youtube.com/results?search_query=${v.search}" target="_blank" rel="noopener">Find more on this topic</a></div>
-    ${v.broad ? `<p class="note">This video is broader than this lesson. Skip to the part on ${esc(l.title)}, or search for a dedicated one.</p>` : ""}</section>`;
+      <a href="https://www.youtube.com/results?search_query=${v.search}" target="_blank" rel="noopener">Find more on this topic</a></div></section>`;
 }
 function videoStatus(l, saved) {
   if (!canEmbed) return "Opens on YouTube in a new tab.";
@@ -155,10 +157,12 @@ const views = {
         <h1 tabindex="-1">${esc(l.title)}</h1>
         ${videoHtml(l)}
         ${l === lessons[m.id * 20 - 20] ? `<p class="lead">${m.summary}</p>` : ""}
+        <section class="simple"><h2>Explain it like I'm 10</h2><p>${l.simple}</p></section>
         <div class="text">${l.body}</div>
         <section class="pitfall"><h2>Common mistake</h2><p>${l.pitfall}</p></section>
         <section class="exercise"><h2>Try it</h2><p>${l.exercise}</p></section>
         <h2>Check yourself</h2>${quizHtml(l)}
+        <h2>Read more</h2>${linksHtml(l)}
         <h2><label for="notes">Your notes</label></h2>
         <textarea id="notes" data-note="${l.id}" placeholder="What would you tell a colleague about this?">${esc(state.notes[l.id] || "")}</textarea>
         <div id="moments">${momentsHtml(state.notes[l.id] || "")}</div>
@@ -167,8 +171,8 @@ const views = {
           ${isDone(l.id) ? `<button type="button" data-act="undo">Mark as not finished</button><a class="button primary" href="${next.href}">Next: ${esc(next.text)}</a>`
             : `<a class="button" href="${next.href}">Skip</a><button type="button" class="primary" data-act="finish">Finish lesson</button>`}
         </div></article></div>`;
-    if (canEmbed) playing = Player.mount($(".slot"), l.video, state.video[l.id] || { at: 0, sec: 0 }, {
-      save(at, sec) { P.set(state, "video", l.id, { at, sec }); save(); },
+    if (canEmbed) playing = Player.mount($(".slot"), l.video, savedVideo(l) || { at: 0, sec: 0 }, {
+      save(at, sec) { P.set(state, "video", l.id, { at, sec, v: l.video.id }); save(); },
       seen() {
         if (state.seen[l.id]) return;
         earn("seen", l.id);

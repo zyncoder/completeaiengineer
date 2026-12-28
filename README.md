@@ -4,7 +4,7 @@ A self-paced course: 160 short written lessons in 8 modules, and a runnable proj
 
 **Live: https://complete-ai-engineer.rajeevroyuni.workers.dev**
 
-Every lesson has a video, an explanation, a common mistake, an exercise, a quiz question and space for notes. Quiz questions come back after 1, 3, 7, 21 and 60 days.
+Every lesson has a short video, an explanation for a 10-year-old, a full explanation, a common mistake, an exercise, a quiz question, two reading recommendations and space for notes. Quiz questions come back after 1, 3, 7, 21 and 60 days.
 
 ## How progress works
 
@@ -60,6 +60,6 @@ export LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=llama3.2 LLM_API_KEY=non
 
 ## Change the content
 
-Lessons are Markdown in `content/`. After an edit, run `node scripts/build.mjs`. In a lesson, `!!` is the common mistake, `>>` the exercise, `??` the question, `+` the right option, `-` a wrong one and `==` the explanation. `[[45]]` links to lesson 45.
+Lessons are Markdown in `content/`. After an edit, run `node scripts/build.mjs`. In a lesson, `~~` is the explanation for a 10-year-old, `!!` is the common mistake, `>>` the exercise, `??` the question, `+` the right option, `-` a wrong one and `==` the explanation. `@@ Title | Source | https://...` is a reading recommendation. `[[45]]` links to lesson 45.
 
-Videos are in `content/videos.json`. `"broad": true` shows a note that the video covers more than the lesson.
+Videos are in `content/videos.json`, with their length in minutes. The build stops if two lessons share a video, if one is longer than 30 minutes, or if a lesson has fewer than two reading links.

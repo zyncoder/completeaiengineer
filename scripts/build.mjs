@@ -28,7 +28,14 @@ function blocks(text) {
   }).join("");
 }
 
+const seen = {};
 function lesson(id, title, raw, video) {
+  const links = [...raw.matchAll(/^@@ (.+?) \| (.+?) \| (https:\/\/\S+)$/gm)].map(([, title, source, url]) => ({ title, source, url }));
+  if (links.length < 2 || links.length !== (raw.match(/^@@/gm) || []).length)
+    throw new Error(`Lesson ${id}: needs two or more "@@ Title | Source | https://..." lines`);
+  if (!video?.minutes || video.minutes > 30) throw new Error(`Lesson ${id}: needs a video of 30 minutes or less`);
+  if (seen[video.video]) throw new Error(`Lessons ${seen[video.video]} and ${id} use the same video`);
+  seen[video.video] = id;
   const at = raw.search(/^!! /m);
   const field = (mark) => {
     const m = raw.match(new RegExp(`^${mark.replace(/[?+]/g, "\\$&")} (.+)$`, "m"));
@@ -39,10 +46,11 @@ function lesson(id, title, raw, video) {
   if (options.length !== 3 || options.filter((o) => o[1] === "+").length !== 1)
     throw new Error(`Lesson ${id}: needs three options with one marked +`);
   return {
-    id, title, body: blocks(raw.slice(0, at)),
+    id, title, simple: field("~~"), body: blocks(raw.slice(0, at).replace(/^~~ .+$/m, "")),
     pitfall: field("!!"), exercise: field(">>"),
     quiz: { q: field("??"), options: options.map((o) => inline(o[2])), answer: options.findIndex((o) => o[1] === "+"), why: field("==") },
-    video: { id: video.video, title: video.title, channel: video.channel, broad: video.broad, search: video.search },
+    video: { id: video.video, title: video.title, channel: video.channel, minutes: video.minutes, search: video.search },
+    links,
   };
 }
 

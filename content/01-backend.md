@@ -2,6 +2,7 @@
 An AI product is a backend with an unusually slow, expensive and unreliable dependency. These twenty topics are what keep it standing.
 
 ## 1 HTTP & REST
+~~ Think of ordering at a restaurant. You tell the waiter what you want, the kitchen makes it, and the waiter brings it back. HTTP is the polite way computers place that order, and REST is the agreed menu that says what you can ask for.
 HTTP is a request and a response. The request has a method, a path, headers and an optional body. The response has a status code, headers and a body. REST is a set of conventions on top: URLs name things (`/orders/42`), methods say what to do to them.
 
 `GET` reads and must not change anything. `POST` creates. `PUT` replaces, `PATCH` changes part, `DELETE` removes. Status codes carry the outcome: 2xx worked, 4xx means the caller must change something, 5xx means the server failed and a retry may help.
@@ -22,8 +23,11 @@ Location: /orders/42
 + 422 or 400, because the caller must fix the request
 - 200, with an error message in the body
 == The 4xx range says "change your request". A 5xx would invite pointless retries and page your on-call engineer.
+@@ An overview of HTTP | MDN Web Docs | https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
+@@ Richardson Maturity Model | Martin Fowler | https://martinfowler.com/articles/richardsonMaturityModel.html
 
 ## 2 API design
+~~ Imagine a toy box where every drawer has a clear label and opens the same way. Anyone can find the cars without asking you. A good API is like that: names make sense, everything works the same way, and it tells you nicely when you made a mistake.
 Design from the caller's side. Name resources as plural nouns, keep the shape of similar endpoints identical, and return errors in one consistent structure with a stable machine-readable code and a human-readable message.
 
 Anything that can grow needs pagination from day one. Offset pagination (`?page=5`) is simple, but skips or repeats rows when data changes. Cursor pagination (`?after=ord_42`) stays correct and stays fast, because the database seeks directly to the cursor.
@@ -40,8 +44,11 @@ Adding an optional field is safe. Renaming, removing or changing the type of a f
 + It stays consistent when rows are inserted, and avoids scanning skipped rows
 - It removes the need for an index
 == Offset has to walk past every skipped row, and new inserts shift the pages. The cursor needs an index on its sort key to be fast.
+@@ Web API design best practices | Microsoft Learn | https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design
+@@ Best practices for using the REST API | GitHub Docs | https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api
 
 ## 3 Auth: JWT, OAuth
+~~ At a fair you show your ticket once and get a wristband. After that, each ride only checks the wristband. A JWT is that wristband. OAuth is like asking your parent to give a friend a wristband that works for one ride only, without handing over their house keys.
 Authentication asks who you are. Authorization asks what you may do. They fail separately: a missing or bad identity is `401`, a known identity without permission is `403`.
 
 A JWT is a signed token holding claims such as user id and expiry. The server verifies the signature without a database lookup, which makes it fast, and also hard to revoke. The usual answer is a short-lived access token plus a longer-lived refresh token that is stored and can be revoked.
@@ -54,8 +61,11 @@ OAuth 2.0 is a way to let one app act on a user's data in another without sharin
 + The access token lives too long and nothing checks for revocation
 - JWTs should be stored in Postgres
 == Stateless verification means the server never asks whether the user still exists. Short expiry plus a revocable refresh token limits the window.
+@@ Introduction to JSON Web Tokens | jwt.io | https://www.jwt.io/introduction
+@@ OAuth 2 Simplified | Aaron Parecki | https://aaronparecki.com/2012/07/29/7/oauth2-simplified
 
 ## 4 Postgres
+~~ Picture a very careful librarian who keeps everything in neat tables, never loses a page and can answer tricky questions like "which books did Asha borrow in June?" Postgres is that librarian for your app.
 Postgres stores rows in tables with types, constraints and relationships. Let the database defend your data: `NOT NULL`, `UNIQUE`, `CHECK` and foreign keys keep working when application code has a bug.
 
 It is a good default for AI products because one system covers relational data, JSON documents (`jsonb`), full-text search and vectors ([[45]]). Reach for a separate store when you have measured a need.
@@ -78,8 +88,11 @@ CREATE TABLE messages (
 + Protection from every writer, including scripts and future services
 - Automatic indexes
 == Application checks only cover the code paths that remember to call them.
+@@ PostgreSQL tutorial | PostgreSQL docs | https://www.postgresql.org/docs/current/tutorial.html
+@@ Constraints | PostgreSQL docs | https://www.postgresql.org/docs/current/ddl-constraints.html
 
 ## 5 Indexes
+~~ To find "dinosaurs" in a big book, you could read every page, or look in the index at the back and jump straight there. A database index is the same trick. It makes finding fast, but someone has to update it every time a page is added.
 Without an index, finding rows means reading the entire table. A B-tree index keeps a column sorted, so the database walks a few levels to the match. It serves equality, ranges and `ORDER BY`.
 
 Column order matters in a composite index. An index on `(conversation_id, created_at)` serves "latest messages in this conversation" perfectly, and is of little use for a query on `created_at` alone. Put equality columns first, then the range or sort column.
@@ -98,8 +111,11 @@ WHERE conversation_id = 7 ORDER BY created_at DESC LIMIT 20;
 + `WHERE tenant_id = 5 ORDER BY created_at DESC LIMIT 20`
 - `WHERE lower(name) = 'asha'`
 == The leading column is fixed by equality, and the rows are then already in order.
+@@ Anatomy of an SQL index | Use The Index, Luke | https://use-the-index-luke.com/sql/anatomy
+@@ Index types | PostgreSQL docs | https://www.postgresql.org/docs/current/indexes-types.html
 
 ## 6 Transactions
+~~ When you swap a football card with a friend, both cards must change hands. If one of you runs off halfway, the swap should not count. A transaction makes sure all the steps happen, or none of them do.
 A transaction groups statements so that all of them happen or none do. ACID names the promises: atomic, consistent, isolated, durable.
 
 Isolation is where bugs hide. Postgres defaults to Read Committed, where each statement sees the latest committed data. Two requests can both read a balance of 100, both subtract 80, and both write 20. Fix this with an atomic update that checks its own condition, with `SELECT ... FOR UPDATE`, or with Serializable isolation and a retry.
@@ -115,8 +131,11 @@ WHERE id = 1 AND credits >= 80;   -- 0 rows updated means not enough
 + A read-then-write race: neither saw the other's change
 - The index was missing
 == Each decision was based on stale data. Put the check and the write in one statement, or lock the row.
+@@ Transactions | PostgreSQL docs | https://www.postgresql.org/docs/current/tutorial-transactions.html
+@@ Transaction isolation | PostgreSQL docs | https://www.postgresql.org/docs/current/transaction-iso.html
 
 ## 7 Redis caching
+~~ If your little sister asks "what's for dinner?" ten times, you don't walk to the kitchen each time. You remember the answer. Redis is a super-fast memory for answers people keep asking for. You just have to ask again once dinner might have changed.
 Redis keeps data in memory, so reads usually take well under a millisecond on a nearby server. The common pattern is cache-aside: look in the cache, on a miss read the database, store the result with an expiry.
 
 Every cache needs an answer to "how does this become wrong, and for how long is that acceptable?" A TTL bounds staleness. Deleting the key after a write shortens it further.
@@ -139,8 +158,11 @@ def get_user(uid):
 + Letting one request rebuild the value while others wait or use the stale copy
 - Moving the key to another database
 == This is a cache stampede. A shorter TTL would make it happen more often.
+@@ Caching best practices | Amazon Web Services | https://aws.amazon.com/caching/best-practices/
+@@ Caching challenges and strategies | Amazon Builders' Library | https://aws.amazon.com/builders-library/caching-challenges-and-strategies/
 
 ## 8 Rate limiting
+~~ A slide at the park works best when children go one at a time. If everyone jumps on together, nobody gets down. Rate limiting is the grown-up at the top who says "wait your turn", so the slide keeps working for everybody.
 Rate limits protect you from abuse, from bugs in client code, and in AI products from a very large bill. Decide what to count (requests, tokens, money) and per whom (user, API key, IP).
 
 A token bucket holds up to N tokens and refills steadily. Each request spends one, which allows short bursts and enforces an average. A fixed window is simpler, but lets a caller send double the limit around the boundary. A sliding window smooths that out.
@@ -162,8 +184,11 @@ def allow(b, now, rate=1.0, burst=10):
 + 200
 - 3
 == 100 at 11:59:59 and another 100 at 12:00:00, because the counter resets at the boundary.
+@@ Scaling your API with rate limiters | Stripe | https://stripe.com/blog/rate-limiters
+@@ Token bucket | Wikipedia | https://en.wikipedia.org/wiki/Token_bucket
 
 ## 9 Message queues
+~~ In a busy café the person at the till writes your order on a slip and sticks it on a rail. The cooks take slips when they are ready. The till never has to wait for the cooking. A message queue is that rail of slips.
 A queue separates accepting work from doing it. The API writes a message and answers at once. Workers take messages at their own pace. Spikes make the queue longer and leave the service up.
 
 RabbitMQ and SQS hand each message to one worker and remove it once acknowledged. Kafka keeps an ordered log that many consumers read independently and can replay.
@@ -176,8 +201,11 @@ Most queues deliver at least once. If a worker dies after doing the work and bef
 + It is redelivered, and without protection the email is sent twice
 - The queue detects the email was sent
 == The queue only knows about acknowledgements. Guarding against duplicates is your job.
+@@ Queue-Based Load Leveling pattern | Microsoft Learn | https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling
+@@ What is a message queue? | Amazon Web Services | https://aws.amazon.com/message-queue/
 
 ## 10 Background jobs
+~~ When you post a letter, you don't stand by the box until it arrives. You drop it in and go and play, and the postman does the slow part. Background jobs let an app say "got it!" straight away and finish the slow work later.
 Anything longer than about a second, or that calls a slow third party, should leave the request path. Return `202 Accepted` with a job id, and let the client poll, subscribe or receive a webhook.
 
 Give each job a state (`queued`, `running`, `done`, `failed`), an attempt count, a timeout and a saved error. Common tools are Celery or RQ in Python and BullMQ in Node. Postgres alone can work well as a queue using `FOR UPDATE SKIP LOCKED`.
@@ -195,8 +223,11 @@ RETURNING *;
 + Several workers can each claim a different job without waiting for one another
 - It speeds up the index
 == Rows another worker has locked are passed over, so claims do not block or collide.
+@@ First steps with Celery | Celery docs | https://docs.celeryq.dev/en/stable/getting-started/first-steps-with-celery.html
+@@ Background jobs guidance | Microsoft Learn | https://learn.microsoft.com/en-us/azure/architecture/best-practices/background-jobs
 
 ## 11 Webhooks
+~~ You could ring the pizza shop every minute to ask "is it ready?" Or you leave your number and they ring you. A webhook is leaving your number: the other app calls you when something happens.
 A webhook is an HTTP request that another service sends to you when something happens. It saves you from polling.
 
 Three rules cover most trouble. Verify the signature, usually an HMAC of the raw body with a shared secret, because your URL is public. Respond with a 2xx quickly and do the work in a queue, since senders time out in seconds. Expect duplicates and out-of-order delivery: store the event id and ignore repeats.
@@ -213,8 +244,11 @@ if not hmac.compare_digest(expected, header_sig):
 + Slow processing causes the sender to time out and send again
 - It guarantees ordering
 == Persist the event, answer, then work. Otherwise retries pile onto a system that is already slow.
+@@ Receive Stripe events in your webhook endpoint | Stripe docs | https://docs.stripe.com/webhooks
+@@ Best practices for using webhooks | GitHub Docs | https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks
 
 ## 12 Idempotency
+~~ Press a lift button once or ten times and the lift still comes just once. That is idempotency: doing the same thing again changes nothing extra. It matters most with money, because nobody wants to pay twice for one ice cream.
 An operation is idempotent when doing it twice has the same effect as doing it once. Networks lose responses, so a client that times out cannot tell whether its request worked. It retries, and without idempotency it may charge twice.
 
 `GET`, `PUT` and `DELETE` are idempotent by definition. For `POST`, the client sends a unique `Idempotency-Key`. The server stores the key with the response and returns the stored response on a repeat.
@@ -231,8 +265,11 @@ VALUES ($1, $2) ON CONFLICT (key) DO NOTHING;
 + On the client, once, before the first attempt
 - By the load balancer
 == Only the client knows that the second request is the same intent as the first.
+@@ Designing robust and predictable APIs with idempotency | Stripe | https://stripe.com/blog/idempotency
+@@ Making retries safe with idempotent APIs | Amazon Builders' Library | https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
 
 ## 13 Retries & backoff
+~~ If a friend doesn't answer the door, you knock again, but you don't hammer on it non-stop. You wait a little, then a bit longer. And if the whole class is at the door, everyone waits a different time so you don't all knock at once.
 Retry failures that may pass on their own: timeouts, `429`, `502`, `503`. Do not retry `400` or `401`, which will fail the same way forever.
 
 Wait longer after each attempt (exponential backoff) and add randomness (jitter). Without jitter, every client that failed together retries together, and the recovering service falls over again. Honour `Retry-After` when present, and cap both the attempts and the total time.
@@ -252,8 +289,11 @@ for attempt in range(5):
 + Spreading clients out so they do not all retry at the same moment
 - Avoiding duplicate side effects
 == Synchronised retries are a self-made traffic spike. Duplicate side effects are handled by idempotency.
+@@ Timeouts, retries and backoff with jitter | Amazon Builders' Library | https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+@@ Exponential backoff and jitter | AWS Architecture Blog | https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/
 
 ## 14 Timeouts
+~~ In hide and seek you don't look for one friend forever. After a while you shout "I give up!" and carry on. A timeout tells a computer how long to wait for an answer before it stops waiting and does something else.
 Every network call needs a timeout. Without one, a slow dependency holds your threads and connections until you are down too. Many HTTP libraries wait forever by default.
 
 Set a connect timeout (short) and a read timeout (based on the real p99 of that call). LLM calls are long, so for streaming, use a limit on time to first token and on the gap between chunks along with an overall limit. Pass the remaining deadline downstream, so nobody works on a request the user has given up on.
@@ -266,8 +306,11 @@ A circuit breaker stops calling a dependency after repeated failures, fails fast
 + Eventually the entire service, as workers fill up waiting
 - The database indexes
 == Waiting requests hold workers. When none are free, even healthy endpoints stop answering.
+@@ Addressing cascading failures | Google SRE Book | https://sre.google/sre-book/addressing-cascading-failures/
+@@ Timeouts | HTTPX docs | https://www.python-httpx.org/advanced/timeouts/
 
 ## 15 WebSockets, SSE
+~~ A walkie-talkie lets both people talk whenever they like. That is a WebSocket. A radio only talks to you, and you just listen. That is server-sent events, and it is perfect for watching an AI's answer appear word by word.
 Normal HTTP ends when the response does. For live updates you have two main tools.
 
 Server-Sent Events keep one HTTP response open and send text events from server to client. The browser reconnects by itself with `EventSource`. It works well with proxies and is the usual way to stream LLM tokens. WebSockets are a separate two-way protocol, suited to chat presence, games and voice, and need more work for load balancing, authentication and reconnects.
@@ -287,8 +330,11 @@ data: {}
 + SSE, because data flows one way over ordinary HTTP
 - Polling every 50 ms
 == The prompt goes up once in a normal request and only the server speaks after that.
+@@ Using server-sent events | MDN Web Docs | https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events
+@@ The WebSocket API | MDN Web Docs | https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
 
 ## 16 Docker
+~~ Imagine a lunchbox packed with your sandwich, your fork and your napkin. You can open it at school, at the park or at Grandma's and it is always the same lunch. Docker packs an app with everything it needs so it runs the same anywhere.
 A Docker image packs your app with its exact dependencies. A container is a running instance. It is isolated by the host kernel, which makes it much lighter than a virtual machine.
 
 Each Dockerfile instruction makes a cached layer. Copy the dependency list and install before copying your code, so a code change does not reinstall everything. Use a slim base, run as a non-root user, and keep secrets out: a layer keeps them even if a later line deletes the file.
@@ -309,8 +355,11 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0"]
 + So the install layer stays cached until dependencies change
 - It makes the image more secure
 == A changed layer invalidates everything after it. Source changes often, dependencies rarely.
+@@ What is a container? | Docker docs | https://docs.docker.com/get-started/docker-overview/
+@@ Building best practices | Docker docs | https://docs.docker.com/build/building/best-practices/
 
 ## 17 CI/CD
+~~ Think of a toy factory where every new toy goes along a belt. A robot checks the wheels, another checks the paint, and only good toys get boxed and sent. CI/CD is that belt for code: check it every time, then send it out by itself.
 Continuous integration builds and tests every change automatically. Continuous delivery keeps the result ready to release, and continuous deployment releases it without a manual step.
 
 A useful pipeline runs the cheapest checks first: lint, types, unit tests, build, integration tests, deploy to staging, deploy to production. Build the artifact once and promote the same one through each environment. For AI features add an eval step ([[93]]).
@@ -334,8 +383,11 @@ jobs:
 + What you tested is then exactly what you ship
 - Production cannot run builds
 == A rebuild can pick up a newer dependency, and then the tested version is not the deployed one.
+@@ Continuous integration | Martin Fowler | https://martinfowler.com/articles/continuousIntegration.html
+@@ Understanding GitHub Actions | GitHub Docs | https://docs.github.com/en/actions/get-started/understand-github-actions
 
 ## 18 Logging
+~~ A ship's captain writes down what happens each day. If something goes wrong, you read the book to find out when and why. Logs are an app's diary. They help most when every entry is written the same way, and never contain secrets.
 Logs answer "what happened to this request?" Write them as structured JSON so they can be filtered by field, and give each request an id that is passed to every service and included on every line.
 
 Use levels with discipline. `ERROR` means someone should look. `INFO` records business events. `DEBUG` is off in production.
@@ -353,8 +405,11 @@ For LLM calls log the model, prompt version, token counts, latency, finish reaso
 + A shared request id on every line
 - Longer messages
 == With one id you can filter to a single request's path across all services.
+@@ Treat logs as event streams | The Twelve-Factor App | https://12factor.net/logs
+@@ Logging cheat sheet | OWASP | https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
 
 ## 19 Metrics
+~~ A car dashboard shows speed, fuel and engine heat with a few dials. You don't need to open the bonnet to know something is wrong. Metrics are the dials for your app: a few numbers you watch all the time.
 Metrics are numbers over time, cheap to store and good for alerts. Logs explain a single event. Metrics show the trend.
 
 Start with rate, errors and duration for every service. Use a histogram for duration and look at percentiles: an average of 300 ms can hide the 1% of users who wait ten seconds. Prometheus collects the numbers and Grafana draws them.
@@ -367,8 +422,11 @@ Alert on symptoms users feel, such as error rate or p95 latency, and use causes 
 + p95 and p99 latency
 - The total number of requests ever served
 == A slow tail barely moves the mean.
+@@ Metric types | Prometheus docs | https://prometheus.io/docs/concepts/metric_types/
+@@ Monitoring distributed systems | Google SRE Book | https://sre.google/sre-book/monitoring-distributed-systems/
 
 ## 20 Load balancing
+~~ At the supermarket, a helper points you to the shortest queue so no till gets swamped. If one till breaks, the helper stops sending people there. A load balancer is that helper for computers.
 A load balancer spreads requests over several servers and stops sending to those that fail a health check. That gives capacity and lets you deploy without downtime.
 
 Round robin works when requests cost about the same. Least-connections is better when they vary, and LLM requests vary a lot. Layer 4 balancers route by connection, layer 7 ones can read HTTP and route by path or header.
@@ -381,6 +439,8 @@ Keep app servers stateless: sessions in Redis or a token, files in object storag
 + Least connections
 - Always the first server
 == Round robin counts requests and ignores that some servers are still busy with long ones.
+@@ What is load balancing? | Amazon Web Services | https://aws.amazon.com/what-is/load-balancing/
+@@ Load balancing at the frontend | Google SRE Book | https://sre.google/sre-book/load-balancing-frontend/
 
 # Capstone: URL shortener with a rate limiter and job queue
 Build a service that shortens URLs, redirects visitors, limits each caller, and counts clicks through a background queue so redirects stay fast.

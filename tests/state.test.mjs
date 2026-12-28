@@ -55,3 +55,9 @@ test("levels and streaks", () => {
   assert.equal(P.streak(s, 20003), 1);
   assert.equal(P.streak(s, 20005), 0);
 });
+test("a saved video position belongs to one video", () => {
+  const a = P.clean({ video: { 1: { at: 90, sec: 80, v: "abcdefghijk" }, 2: { at: 5, sec: 5, v: ["<b>"] } } }), b = P.blank();
+  assert.deepEqual(a.video, { 1: { at: 90, sec: 80, v: "abcdefghijk" }, 2: { at: 5, sec: 5 } });
+  P.set(b, "video", 1, { at: 3, sec: 3, v: "ABCDEFGHIJK" }, 500);
+  assert.deepEqual(P.merge(a, b).video[1], { at: 3, sec: 3, v: "ABCDEFGHIJK" }, "time from the old video does not count for the new one");
+});
