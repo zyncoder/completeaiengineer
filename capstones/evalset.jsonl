@@ -1,0 +1,50 @@
+{"id": "q01", "tag": "plans", "question": "How many projects does the Free plan include?", "source": "plans.md", "section": "Free plan", "must_include": ["3 projects"]}
+{"id": "q02", "tag": "plans", "question": "How much storage is in the Free plan?", "source": "plans.md", "section": "Free plan", "must_include": ["1 GB"]}
+{"id": "q03", "tag": "plans", "question": "What support does the Free plan have?", "source": "plans.md", "section": "Free plan", "must_include": ["community support"]}
+{"id": "q04", "tag": "plans", "question": "What does the Pro plan cost?", "source": "plans.md", "section": "Pro plan", "must_include": ["12 dollars"]}
+{"id": "q05", "tag": "plans", "question": "How much storage does Pro include?", "source": "plans.md", "section": "Pro plan", "must_include": ["100 GB"]}
+{"id": "q06", "tag": "plans", "question": "Are projects unlimited on the Pro plan?", "source": "plans.md", "section": "Pro plan", "must_include": ["unlimited projects"]}
+{"id": "q07", "tag": "plans", "question": "What is the price of the Student plan?", "source": "plans.md", "section": "Student plan", "must_include": ["4 dollars"]}
+{"id": "q08", "tag": "plans", "question": "Do I need a college email for the Student plan?", "source": "plans.md", "section": "Student plan", "must_include": ["college email"]}
+{"id": "q09", "tag": "plans", "question": "How often is student email checked?", "source": "plans.md", "section": "Student plan", "must_include": ["once a year"]}
+{"id": "q10", "tag": "plans", "question": "What does the Team plan cost per user?", "source": "plans.md", "section": "Team plan", "must_include": ["10 dollars per user"]}
+{"id": "q11", "tag": "plans", "question": "What is the minimum number of users for a Team plan?", "source": "plans.md", "section": "Team plan", "must_include": ["3 users"]}
+{"id": "q12", "tag": "plans", "question": "Which plan has single sign-on?", "source": "plans.md", "section": "Team plan", "must_include": ["single sign-on"]}
+{"id": "q13", "tag": "plans", "question": "Which plan adds shared folders?", "source": "plans.md", "section": "Team plan", "must_include": ["shared folders"]}
+{"id": "q14", "tag": "refunds", "question": "Within how many days can a yearly purchase be refunded?", "source": "refunds.md", "section": "Standard refunds", "must_include": ["30 days"]}
+{"id": "q15", "tag": "refunds", "question": "Is a monthly purchase refundable?", "source": "refunds.md", "section": "Standard refunds", "must_include": ["30 days"]}
+{"id": "q16", "tag": "refunds", "question": "Can students get a refund?", "source": "refunds.md", "section": "Student refunds", "must_include": ["14 days"]}
+{"id": "q17", "tag": "refunds", "question": "What is the refund period for a student subscription?", "source": "refunds.md", "section": "Student refunds", "must_include": ["14 days"]}
+{"id": "q18", "tag": "refunds", "question": "How do I request a refund?", "source": "refunds.md", "section": "How to request a refund", "must_include": ["Request refund"]}
+{"id": "q19", "tag": "refunds", "question": "How many working days until refund money returns?", "source": "refunds.md", "section": "How to request a refund", "must_include": ["5 to 7 working days"]}
+{"id": "q20", "tag": "refunds", "question": "Which payment method receives the refund?", "source": "refunds.md", "section": "How to request a refund", "must_include": ["original payment method"]}
+{"id": "q21", "tag": "refunds", "question": "Can gift cards be refunded?", "source": "refunds.md", "section": "Exceptions", "must_include": ["cannot be refunded"]}
+{"id": "q22", "tag": "refunds", "question": "Are accounts closed for abuse eligible for refunds?", "source": "refunds.md", "section": "Exceptions", "must_include": ["not eligible"]}
+{"id": "q23", "tag": "security", "question": "How do I reset my password?", "source": "security.md", "section": "Password reset", "must_include": ["Forgot password"]}
+{"id": "q24", "tag": "security", "question": "When does the password reset link expire?", "source": "security.md", "section": "Password reset", "must_include": ["20 minutes"]}
+{"id": "q25", "tag": "security", "question": "Which authenticator app works for two-factor?", "source": "security.md", "section": "Two-factor authentication", "must_include": ["any authenticator app"]}
+{"id": "q26", "tag": "security", "question": "How many backup codes are there?", "source": "security.md", "section": "Two-factor authentication", "must_include": ["Ten backup codes"]}
+{"id": "q27", "tag": "security", "question": "When are backup codes shown?", "source": "security.md", "section": "Two-factor authentication", "must_include": ["during setup"]}
+{"id": "q28", "tag": "security", "question": "I lost my phone, how do I sign in?", "source": "security.md", "section": "Lost phone", "must_include": ["backup code"]}
+{"id": "q29", "tag": "security", "question": "My mobile was stolen and I cannot log in. What now?", "source": "security.md", "section": "Lost phone", "must_include": ["backup code"]}
+{"id": "q30", "tag": "security", "question": "What does error E1187 mean?", "source": "security.md", "section": "Error E1187", "must_include": ["clock is wrong"]}
+{"id": "q31", "tag": "security", "question": "How do I fix E1187?", "source": "security.md", "section": "Error E1187", "must_include": ["automatic time"]}
+{"id": "q32", "tag": "data", "question": "Where are customer files stored?", "source": "data.md", "section": "Storage location", "must_include": ["Mumbai"]}
+{"id": "q33", "tag": "data", "question": "Can European customers choose a location?", "source": "data.md", "section": "Storage location", "must_include": ["Frankfurt"]}
+{"id": "q34", "tag": "data", "question": "How are files encrypted at rest?", "source": "data.md", "section": "Encryption", "must_include": ["AES-256"]}
+{"id": "q35", "tag": "data", "question": "Which TLS version is used in transit?", "source": "data.md", "section": "Encryption", "must_include": ["TLS 1.3"]}
+{"id": "q36", "tag": "data", "question": "How long do deleted files stay in the trash?", "source": "data.md", "section": "Deleting data", "must_include": ["60 days"]}
+{"id": "q37", "tag": "data", "question": "When are files removed from backups?", "source": "data.md", "section": "Deleting data", "must_include": ["90 days"]}
+{"id": "q38", "tag": "data", "question": "How do I export all projects?", "source": "data.md", "section": "Export", "must_include": ["ZIP"]}
+{"id": "q39", "tag": "data", "question": "Who can export projects?", "source": "data.md", "section": "Export", "must_include": ["Owners"]}
+{"id": "q40", "tag": "data", "question": "Can I download everything as a ZIP file?", "source": "data.md", "section": "Export", "must_include": ["ZIP"]}
+{"id": "q41", "tag": "not_found", "question": "Who won the cricket world cup?", "source": null, "section": null, "must_include": []}
+{"id": "q42", "tag": "not_found", "question": "What is the phone number of support?", "source": null, "section": null, "must_include": []}
+{"id": "q43", "tag": "not_found", "question": "Does the Pro plan include a free laptop?", "source": null, "section": null, "must_include": []}
+{"id": "q44", "tag": "not_found", "question": "Is there an Android widget?", "source": null, "section": null, "must_include": []}
+{"id": "q45", "tag": "not_found", "question": "What is the weather in Pune?", "source": null, "section": null, "must_include": []}
+{"id": "q46", "tag": "not_found", "question": "Can I pay with cryptocurrency?", "source": null, "section": null, "must_include": []}
+{"id": "q47", "tag": "not_found", "question": "Who founded the company?", "source": null, "section": null, "must_include": []}
+{"id": "q48", "tag": "not_found", "question": "Which languages does the interface support?", "source": null, "section": null, "must_include": []}
+{"id": "q49", "tag": "not_found", "question": "What is the uptime guarantee?", "source": null, "section": null, "must_include": []}
+{"id": "q50", "tag": "not_found", "question": "How do I cook biryani?", "source": null, "section": null, "must_include": []}

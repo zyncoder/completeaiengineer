@@ -1,0 +1,14 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: node scripts/build.mjs --check
+      - run: for f in shortener chatbot rag agent gateway guard bench; do python3 capstones/$f.py check || exit 1; done
+      - run: python3 capstones/evals.py --min-pass 0.9
