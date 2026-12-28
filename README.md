@@ -2,7 +2,18 @@
 
 A self-paced course: 160 short written lessons in 8 modules, and a runnable project for each module.
 
-Every lesson has an explanation, a common mistake, an exercise, a quiz question, space for notes and a video. The site tracks progress, brings quiz questions back after 1, 3, 7, 21 and 60 days, and has search.
+**Live: https://complete-ai-engineer.rajeevroyuni.workers.dev**
+
+Every lesson has a video, an explanation, a common mistake, an exercise, a quiz question and space for notes. Quiz questions come back after 1, 3, 7, 21 and 60 days.
+
+## How progress works
+
+- **Emblems.** Each module has a picture made of 20 tiles. A finished lesson places its tile. Passing the module challenge (8 of 10) turns the ground gold.
+- **XP.** Lesson 10, video 5, project task 10, each new level of a quiz question 3, each right challenge answer 5. A wrong answer never takes XP away.
+- **Steps and streaks.** A step is a finished lesson, watched video, answered question or ticked project task. One step a day keeps the streak.
+- **Videos.** They continue where you stopped. "Note this moment" puts the time in your notes, and that time becomes a button that jumps the video there. The credit comes after 80% of a video, or 10 minutes of a long one.
+
+The rules are in `site/state.js`.
 
 ## Open the course
 
@@ -12,7 +23,19 @@ python3 -m http.server -d site 8080
 
 Then go to http://localhost:8080. Opening `site/index.html` directly also works, but YouTube does not play inside local files, so videos open in a new tab there. `site/` is static and can be hosted anywhere.
 
-Progress is saved in the browser. Use Progress > Backup to move it to another device.
+Progress is saved in the browser. On the live site, Progress > Sync between devices keeps an online copy.
+
+## The Worker
+
+`worker/index.js` runs on Cloudflare. It serves `site/` and stores synced progress in a D1 database. A learner is identified by a random key made in their browser. Only a hash of the key is stored, and there are no accounts, names or emails.
+
+```bash
+npm install
+npm run db:local && npm run dev     # http://localhost:8787
+npm test                            # progress rules
+npm run test:api                    # with the dev server running
+npm run deploy                      # needs: npx wrangler login
+```
 
 ## Projects
 

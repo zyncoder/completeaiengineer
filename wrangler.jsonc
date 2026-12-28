@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "complete-ai-engineer",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-28",
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "complete-ai-engineer", "database_id": "ab53f068-2819-4239-ae91-e4f2430efb13" }
+  ],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "160801", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}

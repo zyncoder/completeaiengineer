@@ -1,0 +1,14 @@
+{
+  "name": "complete-ai-engineer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/state.test.mjs",
+    "test:api": "node --test tests/api.test.mjs",
+    "db:local": "wrangler d1 migrations apply complete-ai-engineer --local",
+    "dev": "wrangler dev",
+    "deploy": "npm run build && wrangler d1 migrations apply complete-ai-engineer --remote && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}
